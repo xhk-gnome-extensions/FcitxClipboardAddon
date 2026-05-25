@@ -4,7 +4,7 @@ Addon Fcitx5 quản lý **lịch sử clipboard** với điều hướng bằng 
 
 ## Tính năng
 
-- Tự ghi nhận nội dung text khi bạn copy (qua module `xcb` trên X11 / XWayland).
+- Tự ghi nhận nội dung text khi bạn copy (đồng bộ từ module **Clipboard** gốc của Fcitx5 — cần **bật** addon đó).
 - **Lưu / tải** lịch sử ra đĩa (`~/.local/share/fcitx5/clipboardhistory/history.txt`), bật/tắt trong cấu hình.
 - Gọi danh sách bằng phím tắt (mặc định `Super+V`).
 
@@ -25,7 +25,7 @@ Khác với clipboard mặc định của Fcitx5: **`Space` chỉ chuyển mục
 
 ```bash
 sudo apt install libfcitx5core-dev libfcitx5utils-dev libfcitx5config-dev \
-  fcitx5-modules-dev libxcb1-dev libxcb-ewmh-dev cmake pkg-config
+  fcitx5-modules-dev cmake pkg-config
 ```
 
 ## Build & cài (system-wide — khuyên dùng)
@@ -60,9 +60,9 @@ Gợi ý: tắt hoặc đổi phím tắt module **Clipboard** gốc (`Ctrl+;`) 
 
 **Lịch sử loạn / mất?** Bản mới: chỉ Ctrl+C, bỏ trùng, ghi file trễ + atomic rename.
 
-## Wayland thuần
+**Ctrl+C / copy “chết”?** File `history.txt` **không** chặn clipboard hệ thống. Thường do addon **Clipboard** Fcitx5 bị tắt, hoặc trùng listener X11 (bản mới chỉ đọc qua module Clipboard). `Super+V` = mở lịch sử, **không** thay Ctrl+V paste.
 
-Giám sát clipboard qua `xcb` hoạt động tốt trên X11 / XWayland. Wayland thuần: dùng song song module **Clipboard** gốc của Fcitx5.
+Nếu lỗi: bật **Addons → Clipboard**, `fcitx5 -r`, hoặc xóa `~/.local/share/fcitx5/clipboardhistory/history.txt`.
 
 ## Giấy phép
 

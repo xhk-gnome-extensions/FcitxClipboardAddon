@@ -3,9 +3,6 @@
  */
 #include "clipboardhistory.h"
 
-#ifdef ENABLE_X11
-#include <xcb_public.h>
-#endif
 #include <clipboard_public.h>
 
 #include <filesystem>
@@ -201,20 +198,12 @@ ClipboardHistory::ClipboardHistory(Instance *instance)
     instance_->inputContextManager().registerProperty("clipboardHistoryState",
                                                       &factory_);
 
-#ifdef ENABLE_X11
-    if (auto *xcbAddon = xcb()) {
-        xcbCreatedCallback_ = xcbAddon->call<IXCBModule::addConnectionCreatedCallback>(
-            [this](const std::string &name, xcb_connection_t *, int, FocusGroup *) {
-                setupXcbClipboard(name);
-            });
-        xcbClosedCallback_ = xcbAddon->call<IXCBModule::addConnectionClosedCallback>(
-            [this](const std::string &name, xcb_connection_t *) {
-                xcbClipboards_.erase(name);
-            });
-        // XCB may already be connected before this addon loads.
-        setupXcbClipboard(xcbAddon->call<IXCBModule::mainDisplay>());
-    }
-#endif
+    clipboardPollTimer_ = instance_->eventLoop().addTimeEvent(
+        CLOCK_MONOTONIC, now(CLOCK_MONOTONIC) + 300000, 300000,
+        [this](EventSourceTime *, uint64_t) {
+            syncFromBuiltinClipboard();
+            return true;
+        });
 
     constexpr KeySym syms[] = {
         FcitxKey_1, FcitxKey_2, FcitxKey_3, FcitxKey_4, FcitxKey_5,
@@ -376,6 +365,7 @@ void ClipboardHistory::reloadConfig() {
     while (static_cast<int>(history_.size()) > *config_.numOfEntries) {
         history_.pop();
     }
+    syncFromBuiltinClipboard();
 }
 
 void ClipboardHistory::setConfig(const RawConfig &config) {
@@ -488,23 +478,21 @@ void ClipboardHistory::saveHistoryToDisk() {
     }
 }
 
-#ifdef ENABLE_X11
-void ClipboardHistory::setupXcbClipboard(const std::string &displayName) {
-    if (displayName.empty() || xcbClipboards_.count(displayName)) {
+void ClipboardHistory::syncFromBuiltinClipboard() {
+    auto *clipAddon = clipboard();
+    if (!clipAddon) {
         return;
     }
-    xcbClipboards_[displayName] =
-        std::make_unique<XcbClipboard>(this, displayName);
-}
-#endif
-
-void ClipboardHistory::refreshClipboardSources(InputContext *inputContext) {
-    if (auto *clipAddon = clipboard()) {
-        const auto text = clipAddon->call<IClipboard::clipboard>(inputContext);
-        if (!text.empty()) {
-            setClipboardEntry("", ClipboardEntry{.text = text});
-        }
+    const auto text = clipAddon->call<IClipboard::clipboard>(nullptr);
+    if (text.empty() || text == lastSyncedClipboard_) {
+        return;
     }
+    lastSyncedClipboard_ = text;
+    setClipboardEntry("", ClipboardEntry{.text = text});
+}
+
+void ClipboardHistory::refreshClipboardSources(InputContext * /*inputContext*/) {
+    syncFromBuiltinClipboard();
 }
 
 void ClipboardHistory::trigger(InputContext *inputContext) {

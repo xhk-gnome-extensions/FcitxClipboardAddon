@@ -6,7 +6,6 @@
 
 #include <memory>
 #include <string>
-#include <unordered_map>
 #include <vector>
 
 #include <fcitx-config/configuration.h>
@@ -22,10 +21,6 @@
 
 #include "clipboardentry.h"
 #include "historylist.h"
-
-#ifdef ENABLE_X11
-#include "xcbclipboard.h"
-#endif
 
 namespace fcitx {
 
@@ -71,15 +66,10 @@ public:
     void setPrimaryEntry(const std::string &name, ClipboardEntry entry);
     void setClipboardEntry(const std::string &name, const ClipboardEntry &entry);
 
-#ifdef ENABLE_X11
-    FCITX_ADDON_DEPENDENCY_LOADER(xcb, instance_->addonManager());
-#endif
     FCITX_ADDON_DEPENDENCY_LOADER(clipboard, instance_->addonManager());
 
 private:
-#ifdef ENABLE_X11
-    void setupXcbClipboard(const std::string &displayName);
-#endif
+    void syncFromBuiltinClipboard();
     void refreshClipboardSources(InputContext *inputContext);
     void refreshPasswordTimer();
     void loadHistoryFromDisk();
@@ -99,12 +89,8 @@ private:
     ClipboardHistoryList history_;
     ClipboardEntry primary_;
     std::unique_ptr<EventSourceTime> clearPasswordTimer_;
-
-#ifdef ENABLE_X11
-    std::unique_ptr<HandlerTableEntryBase> xcbCreatedCallback_;
-    std::unique_ptr<HandlerTableEntryBase> xcbClosedCallback_;
-    std::unordered_map<std::string, std::unique_ptr<XcbClipboard>> xcbClipboards_;
-#endif
+    std::unique_ptr<EventSourceTime> clipboardPollTimer_;
+    std::string lastSyncedClipboard_;
 };
 
 std::string clipboardHistoryStrip(const std::string &text);
