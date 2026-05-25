@@ -1,0 +1,13 @@
+[Addon]
+Name=Clipboard History
+Name[vi]=Lịch sử clipboard
+Category=Module
+Version=@PROJECT_VERSION@
+Library=clipboardhistory
+Type=SharedLibrary
+OnDemand=False
+Configurable=True
+
+[Addon/OptionalDependencies]
+0=clipboard
+1=xcb
