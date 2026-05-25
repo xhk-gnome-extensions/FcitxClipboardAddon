@@ -521,8 +521,7 @@ void ClipboardHistory::updateUI(InputContext *inputContext) {
     candidateList->setPageSize(instance_->globalConfig().defaultPageSize());
 
     for (const auto &entry : history_) {
-        if (candidateList->totalSize() >=
-            static_cast<unsigned int>(*config_.numOfEntries)) {
+        if (candidateList->totalSize() >= *config_.numOfEntries) {
             break;
         }
         candidateList->append<ClipboardHistoryCandidateWord>(

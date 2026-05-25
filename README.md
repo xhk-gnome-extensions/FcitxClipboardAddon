@@ -6,7 +6,7 @@ Addon Fcitx5 quản lý **lịch sử clipboard** với điều hướng bằng 
 
 - Tự ghi nhận nội dung text khi bạn copy (qua module `xcb` trên X11 / XWayland).
 - **Lưu / tải** lịch sử ra đĩa (`~/.local/share/fcitx5/clipboardhistory/history.txt`), bật/tắt trong cấu hình.
-- Gọi danh sách bằng phím tắt (mặc định `Ctrl+Shift+;`).
+- Gọi danh sách bằng phím tắt (mặc định `Super+V`).
 
 ### Phím khi đang chọn mục
 
@@ -28,33 +28,26 @@ sudo apt install libfcitx5core-dev libfcitx5utils-dev libfcitx5config-dev \
   fcitx5-modules-dev libxcb1-dev libxcb-ewmh-dev cmake pkg-config
 ```
 
-## Build & cài
-
-Nếu từng chạy cmake với `-DCMAKE_PREFIX_PATH=/tmp/fcitx5prefix`, **xóa thư mục build** trước khi build lại:
+## Build & cài (system-wide — khuyên dùng)
 
 ```bash
-cd /home/xuanhong/FcitxClipboardAddon
-./install-local.sh
+./install-system.sh
+fcitx5 -r
 ```
 
-Hoặc cài system-wide:
+Hoặc thủ công:
 
 ```bash
 rm -rf build
 cmake -B build -DCMAKE_INSTALL_PREFIX=/usr
 cmake --build build
 sudo cmake --install build
+fcitx5 -r
 ```
 
-Sau `install-local.sh`: **đăng xuất / đăng nhập lại** (để áp dụng `FCITX_ADDON_DIRS`), rồi `fcitx5 -r`.
+Cài vào `/usr` — **không cần** `FCITX_ADDON_DIRS` hay file `environment.d`.
 
-## Không thấy trong Config?
-
-Cài vào `~/.local` thì fcitx5 **không tự tìm** file `.so` — cần `FCITX_ADDON_DIRS` (script đã tạo `~/.config/environment.d/99-fcitx5-clipboardhistory.conf`).
-
-1. Mở **Fcitx5 Config** → tab **Addons** (không phải Input Method).
-2. Tìm **Clipboard History** (Module).
-3. Vẫn không có → đăng nhập lại, hoặc cài system-wide (`sudo cmake --install build` với `-DCMAKE_INSTALL_PREFIX=/usr`).
+Nếu trước đó chạy `install-local.sh`, xóa bản cũ trong `~/.local` (script `install-system.sh` tự xóa).
 
 ## Cấu hình
 
@@ -63,14 +56,14 @@ Cài vào `~/.local` thì fcitx5 **không tự tìm** file `.so` — cần `FCIT
 
 Gợi ý: tắt hoặc đổi phím tắt module **Clipboard** gốc (`Ctrl+;`) để tránh trùng.
 
-**Phím không hoạt động?** Bấm hotkey khi con trỏ đang trong ô gõ (browser, editor). Copy vài dòng text trước. Nếu dùng Lotus/bộ gõ khác, cần bản addon mới (trigger chạy *trước* IME). `Shift+Super+V` có thể bị hệ thống chiếm — thử `Ctrl+Shift+;`.
+**Phím không hoạt động?** Bấm hotkey khi con trỏ đang trong ô gõ. Copy vài dòng text trước. Mặc định `Super+V` — nếu GNOME/KDE đã gán paste, đổi phím trong Config → Addons → Clipboard History.
 
-**Lịch sử loạn / mất?** Bản mới: chỉ theo dõi Ctrl+C (không nhét selection/primary vào giữa list), bỏ trùng liên tiếp, ghi file trễ 0.5s + atomic rename, không xóa history khi reload config.
+**Lịch sử loạn / mất?** Bản mới: chỉ Ctrl+C, bỏ trùng, ghi file trễ + atomic rename.
 
 ## Wayland thuần
 
-Giám sát clipboard qua `xcb` hoạt động tốt trên X11 và nhiều session XWayland. Trên Wayland thuần không có XWayland, cần bổ sung listener Wayland (chưa có trong bản này) — có thể dùng song song module clipboard gốc của Fcitx5 để thu thập, hoặc báo issue nếu bạn cần.
+Giám sát clipboard qua `xcb` hoạt động tốt trên X11 / XWayland. Wayland thuần: dùng song song module **Clipboard** gốc của Fcitx5.
 
 ## Giấy phép
 
-LGPL-2.1-or-later (mã tham khảo từ module clipboard của fcitx5).
+LGPL-2.1-or-later

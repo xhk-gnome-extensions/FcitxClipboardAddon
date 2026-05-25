@@ -37,8 +37,7 @@ FCITX_CONFIGURATION(
     KeyListOption triggerKey{this,
                              "TriggerKey",
                              _("Trigger Key"),
-                             {Key("Control+semicolon"),
-                              Key("Control+Shift+semicolon")},
+                             {Key("Super+v")},
                              KeyListConstrain()};
     Option<int, IntConstrain> numOfEntries{this,
                                            "NumberOfEntries",
